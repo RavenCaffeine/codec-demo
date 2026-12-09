@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supplementary — What Makes Speech Codec Good?</title>
+<style>
+  :root{
+    --ink:#16181d; --ink-2:#4a5058; --ink-3:#767d87;
+    --line:#e2e5ea; --line-2:#eef0f3;
+    --bg:#ffffff; --bg-2:#f7f8fa;
+    --accent:#1f5ca8; --accent-soft:#eaf1fa;
+    --warn:#a9631a; --warn-soft:#fdf3e6;
+    --sig:#1f5ca8; --ns:#9aa1ab;
+    --maxw:1340px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",Arial,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:var(--maxw); margin:0 auto; padding-inline:20px}
+  header.hero{border-bottom:1px solid var(--line); padding-block:40px 30px; background:linear-gradient(180deg,var(--bg-2),var(--bg))}
+  .back{font-size:14px; text-decoration:none; font-weight:560}
+  h1{margin:10px 0 6px; font-size:clamp(23px,3vw,32px); line-height:1.25; font-weight:680; letter-spacing:-.015em}
+  .lede{margin:0; color:var(--ink-2); max-width:80ch; font-size:15.5px}
+  nav.toc{position:sticky; top:0; z-index:5; background:rgba(255,255,255,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex; gap:4px; overflow-x:auto; padding-block:9px}
+  nav.toc a{white-space:nowrap; text-decoration:none; color:var(--ink-2); font-size:14px; font-weight:540; padding:6px 12px; border-radius:7px}
+  nav.toc a:hover{background:var(--bg-2); color:var(--ink)}
+  section{padding-block:40px; border-bottom:1px solid var(--line-2)}
+  h2{margin:0 0 6px; font-size:22px; font-weight:660; letter-spacing:-.01em; scroll-margin-top:70px}
+  h2 .tag,h3 .tag{display:inline-block; margin-right:10px; padding:2px 9px; border-radius:6px; background:var(--accent-soft); color:var(--accent); font-size:13px; font-weight:640; vertical-align:2px}
+  h3{margin:30px 0 10px; font-size:17px; font-weight:640}
+  .cond{margin:0 0 18px; font-size:14.5px; color:var(--ink-3); max-width:90ch}
+  .callout{border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; background:var(--bg-2); padding:14px 18px; margin:18px 0 6px; font-size:14.5px; color:var(--ink-2)}
+  .callout b{color:var(--ink)}
+  .callout table{margin-top:10px; background:#fff}
+  .scroller{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; font-variant-numeric:tabular-nums}
+  th,td{text-align:right; padding:8px 11px; border-bottom:1px solid var(--line-2); white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:12px; font-weight:640; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-3); border-bottom:1px solid var(--line)}
+  thead tr.grp th{text-align:center; border-bottom:1px solid var(--line-2)}
+  tbody tr:hover{background:var(--bg-2)}
+  tr.ref td{font-weight:640}
+  tr.gt td{background:var(--accent-soft)}
+  td.setting{font-weight:600}
+  .ci{display:block; font-size:11.5px; color:var(--ink-3)}
+  .p{display:block; font-size:11.5px}
+  td.sig .d{color:var(--ink); font-weight:600}
+  td.sig .p{color:var(--sig); font-weight:600}
+  td.ns .d{color:var(--ns)}
+  td.ns .p{color:var(--ns)}
+  .controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0 14px; font-size:14px; color:var(--ink-2)}
+  .seg{display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden}
+  .seg button{border:0; background:#fff; padding:6px 13px; font:inherit; font-size:13.5px; color:var(--ink-2); cursor:pointer}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--accent); color:#fff}
+  .legend{font-size:12.5px; color:var(--ink-3)}
+  .legend .sw{display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px -1px 10px}
+  details.blk{margin-top:16px; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  details.blk summary{cursor:pointer; padding:11px 16px; font-size:14.5px; font-weight:620; color:var(--ink); background:var(--bg-2); list-style:none}
+  details.blk summary::-webkit-details-marker{display:none}
+  details.blk summary::before{content:"▸ "; color:var(--ink-3)}
+  details.blk[open] summary::before{content:"▾ "}
+  details.blk .inner{padding:4px 6px 12px}
+  details.blk h4{margin:14px 10px 6px; font-size:13px; font-weight:640; color:var(--ink-2); text-transform:uppercase; letter-spacing:.04em}
+  .methods{font-size:14px; color:var(--ink-2); max-width:90ch}
+  .methods li{margin-bottom:6px}
+
+  /* ---- S3 charts ---- */
+  .charts{display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; margin:8px 0 6px}
+  .chart{border:1px solid var(--line); border-radius:10px; padding:14px 14px 8px; position:relative; background:#fff}
+  .chart h4{margin:0 0 2px; font-size:14.5px; font-weight:640; color:var(--ink)}
+  .chart .sub{margin:0 0 6px; font-size:12.5px; color:var(--ink-3)}
+  .chart svg{display:block; width:100%; height:auto; overflow:visible}
+  .chart.single{max-width:760px}
+  table.kv th,table.kv td{text-align:left!important; white-space:normal; vertical-align:top}
+  table.kv td:first-child{white-space:nowrap; font-weight:600; width:1%}
+  .chart svg text{font-family:inherit}
+  .axis text{font-size:11px; fill:var(--ink-3)}
+  .grid line{stroke:var(--line-2)}
+  .axis line.base{stroke:var(--line)}
+  .tip{position:absolute; pointer-events:none; background:#fff; border:1px solid var(--line); border-radius:8px;
+       box-shadow:0 4px 14px rgba(0,0,0,.08); padding:8px 10px; font-size:12.5px; color:var(--ink); white-space:nowrap; z-index:3}
+  .tip .row{display:flex; align-items:center; gap:7px; font-variant-numeric:tabular-nums}
+  .tip .row b{margin-left:auto; padding-left:12px; font-weight:600}
+  .tip .k{display:inline-block; width:10px; height:3px; border-radius:2px}
+  .legendrow{display:flex; flex-wrap:wrap; gap:14px; margin:2px 0 4px; font-size:12.5px; color:var(--ink-2)}
+  .legendrow span{display:inline-flex; align-items:center; gap:6px}
+  .legendrow i{display:inline-block; width:14px; height:3px; border-radius:2px}
+  .legendrow i.sq{width:10px; height:10px; border-radius:2px}
+  footer{padding-block:30px 50px; font-size:13.5px; color:var(--ink-3)}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <a class="back" href="index.html">← Back to demo page</a>
+  <h1>Supplementary material</h1>
+  <p class="lede">Bitrate and cost analysis (S1), model settings (S2), codebook utilization (S3), statistical testing (S4) and language-specific intelligibility results (S5) for
+  <i>What Makes Speech Codec Good? Controlled Empirical Evaluation of Neural Speech Codec Design</i>.
+  All numbers are computed on the same 1,000-utterance test set (500 English, 500 Mandarin) used for Table&nbsp;1.</p>
+</div></header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#s1">S1 Bitrate &amp; cost</a>
+  <a href="#s2">S2 Model settings</a>
+  <a href="#s3">S3 Codebook utilization</a>
+  <a href="#s4">S4 Statistical significance</a>
+  <a href="#s5">S5 Per-language WER / PER</a>
+  <a href="#methods">Methods</a>
+</div></nav>
+
+<main>
+<section id="s1"><div class="wrap">
+  <h2><span class="tag">S1</span>Bitrate, precision and cost</h2>
+  <p class="cond">Bitrate = frame rate × bits per frame. Discrete codes are serialized as fixed-length indices (N·log<sub>2</sub>K bits per frame, no entropy coding).
+  Continuous latents are counted as fp32 (32·d bits per frame), matching Table&nbsp;1; fp16 and int8 equivalents are listed below.
+  The waveform reference is 16 kHz, 16-bit PCM = <b>256 kbps</b> (Table&nbsp;1 previously listed 512 kbps, which assumed 32-bit samples).</p>
+
+  <div class="callout"><b>Reading the curves.</b> A single codebook is capped at 12 bits/frame (0.75 kbps at 62.5 Hz) however wide it is; RVQ depth extends the same quantizer to higher rates,
+  reaching 5.8% WER at 3 kbps. The width and depth series meet only at 0.75 kbps (the same K = 4096, N = 1 configuration), so a matched-rate comparison at other rates is not available in this study.
+  Among continuous settings, reducing latent width degrades far less than reducing frame rate at a similar rate (e.g. D = 16: 32 kbps, 5.2% WER vs. H = 1024: 96 kbps, 15.4% WER).
+  Continuous settings are shown for reference only; their rates exceed the raw waveform.</div>
+
+  <div class="legendrow" id="s1legend" style="margin-top:14px"></div>
+  <div class="charts">
+    <div class="chart" id="chRateWer"><h4>WER vs. bitrate</h4><p class="sub">Both axes logarithmic. Lower is better.</p></div>
+    <div class="chart" id="chRatePesq"><h4>PESQ vs. bitrate</h4><p class="sub">Bitrate axis logarithmic. Higher is better.</p></div>
+  </div>
+
+  <h3>Quantized configurations: rate and cost (d = 192, 62.5 Hz)</h3>
+  <div class="scroller"><table id="s1quant"></table></div>
+  <p class="cond" style="margin-top:10px">Codebook parameters = N·K·d. Search cost counts the multiply–accumulates of an exhaustive nearest-neighbour search at the encoder per second of audio;
+  decoding is a table lookup. RVQ stages are sequential: stage <i>i</i> needs the residual of stage <i>i</i>−1.
+  Entropy-coded rate is estimated as frame rate × Σ log<sub>2</sub>(per-stage perplexity) from S3 (available where logged).</p>
+
+  <h3>Continuous configurations: rate under different precisions</h3>
+  <div class="scroller"><table id="s1cont"></table></div>
+</div></section>
+
+<section id="s2"><div class="wrap">
+  <h2><span class="tag">S2</span>Analysis and model settings</h2>
+  <p class="cond">The temporal resolution is set only by the STFT hop H; the encoder has no further learned downsampling, and the decoder upsampling factors multiply to H,
+  so analysis and synthesis rates always match. Decoupling the analysis hop from a learned downsampling stage is left to future work.</p>
+  <div class="scroller"><table class="kv">
+    <thead><tr><th>Component</th><th>Setting (default H = 256)</th></tr></thead>
+    <tbody>
+      <tr><td>Input</td><td style="text-align:left">16 kHz mono, 16-bit PCM</td></tr>
+      <tr><td>Analysis</td><td style="text-align:left">Linear-magnitude STFT, n_fft = 1024, Hann window of 1024 samples, hop H → 513 frequency bins</td></tr>
+      <tr><td>Encoder</td><td style="text-align:left">1×1 conv → 16-layer WaveNet-style stack (kernel 5, hidden 192) → 1×1 projection to d channels; one latent frame per STFT frame</td></tr>
+      <tr><td>Latent</td><td style="text-align:left">d = 192 by default (Feature-dim block: 1–192); frame rate 16000 / H Hz</td></tr>
+      <tr><td>Decoder</td><td style="text-align:left">HiFi-GAN generator, initial 512 channels, upsampling rates 8·8·2·2 = 256 (kernels 16, 16, 4, 4), MRF resblocks with kernels 3/7/11 and dilations 1/3/5</td></tr>
+      <tr><td>Other hops</td><td style="text-align:left">Upsampling factors chosen so their product equals H</td></tr>
+      <tr><td>Discriminators / losses</td><td style="text-align:left">Multi-period discriminator (periods 2, 3, 5, 7, 11) plus one scale discriminator; LSGAN adversarial + feature matching + 45 × L1 mel (80 bins, n_fft 1024, hop 256)</td></tr>
+      <tr><td>Quantized stage</td><td style="text-align:left">AE and discriminators warm-started from the continuous model and updated jointly with codebooks (AdamW, lr 2e-4, β = (0.8, 0.99), decay 0.999875);
+        loss adds 1.0 × (codebook + 0.25 × commitment); straight-through estimator; codebooks initialized by sampling AE latents (layer-wise residuals for RVQ); no dead-code restart; 100k updates</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section id="s3"><div class="wrap">
+  <h2><span class="tag">S3</span>Codebook utilization and perplexity</h2>
+  <p class="cond">Perplexity = exp(entropy of code frequencies in a training batch), i.e. the effective number of codes in use;
+  utilization = fraction of codes selected at least once in the batch. Both are training-batch statistics, not computed on the test set.</p>
+
+  <div class="callout"><b>Takeaway.</b> Enlarging a single codebook mostly adds unused codes: from K = 256 to 4096 the codes in use grow only from ~157 to ~650,
+  utilization falls from 61% to 16%, and the effective rate rises by 1.7 bits/frame although the nominal rate rises by 4.
+  Residual quantization keeps each stage well used (70–85% average utilization at N = 4–16).</div>
+
+  <h3>At ~100k updates (the checkpoints evaluated in Table&nbsp;1)</h3>
+  <div class="charts">
+    <div class="chart single" id="chBar"><h4>Average utilization by configuration</h4><p class="sub">Width block: mean of steps 90k–99.8k. Depth block: per-stage average at ~100k.</p></div>
+  </div>
+  <div class="scroller"><table id="s3table"></table></div>
+  <p class="cond" style="margin-top:10px">Width rows: mean ± SD of the 50 logged steps between 90k and 99.8k.
+  Depth rows: SwanLab exponentially smoothed value at ≈100k updates, averaged over RVQ stages. Effective bits = log<sub>2</sub>(perplexity); nominal bits = log<sub>2</sub>K per stage.</p>
+</div></section>
+
+<section id="s4"><div class="wrap">
+  <h2><span class="tag">S4</span>Statistical significance</h2>
+  <p class="cond">95% bootstrap confidence intervals (2,000 resamples) and paired two-sided Wilcoxon signed-rank tests over
+  utterances, Holm-corrected within each factor, metric and comparison type. Δ = left − right configuration.</p>
+
+  <div class="callout" id="cited"></div>
+
+  <div class="controls">
+    <span>Comparison:</span>
+    <span class="seg" id="cmpSeg">
+      <button data-v="adjacent" class="on">Adjacent settings</button>
+      <button data-v="vs_reference">Against reference</button>
+    </span>
+    <span class="legend"><span class="sw" style="background:var(--sig)"></span>p<sub>Holm</sub> &lt; 0.05
+      <span class="sw" style="background:var(--ns)"></span>not significant</span>
+  </div>
+  <div id="s4blocks"></div>
+</div></section>
+
+<section id="s5"><div class="wrap">
+  <h2><span class="tag">S5</span>Per-language WER / PER</h2>
+  <p class="cond">Mean per-utterance error rates (%) by language, n = 500 each. Hover a cell to see its 95% CI.
+  Mandarin errors are syllable-level, so they do not depend on word segmentation (see Methods).</p>
+  <div class="scroller"><table id="s5table"></table></div>
+</div></section>
+
+<section id="methods"><div class="wrap">
+  <h2>Methods</h2>
+  <ul class="methods">
+    <li><b>ASR.</b> Whisper large-v3-turbo with the language fixed per utterance (English or Mandarin).</li>
+    <li><b>Normalization.</b> Transcripts are lower-cased and stripped of punctuation, then mapped to IPA.
+      English words use CMUdict pronunciations; Mandarin characters are converted with pypinyin and mapped to tone-free IPA syllables.</li>
+    <li><b>WER / PER.</b> WER is the edit distance over word tokens (English) or syllable tokens (Mandarin);
+      PER is the edit distance over IPA phonemes. Reported values are means of per-utterance rates; values above 100% come from ASR insertions on severely degraded audio.</li>
+    <li><b>Significance.</b> For each pair of configurations, per-utterance differences are tested with a two-sided Wilcoxon signed-rank test;
+      p-values are Holm-corrected within each factor × metric × comparison type. Confidence intervals of mean differences use 2,000 bootstrap resamples (seed 0).</li>
+    <li><b>Training variability.</b> Two independently trained but equivalent models (single 4096-entry VQ vs. 1-stage RVQ with K = 4096)
+      differ by ≈0.0055 Mel-MAE, ≈0.095 MCD, ≈0.011 PESQ and ≈0.038 UTMOS on the same test set. Statistically significant differences smaller than this should not be read as meaningful.</li>
+  </ul>
+</div></section>
+</main>
+<footer><div class="wrap"><p id="stamp"></p></div></footer>
+
+<script>
+const D = /*__DATA__*/null;
+const LABEL = {mel_mae:"Mel-MAE ↓",mcd:"MCD ↓",pesq:"PESQ ↑",f0_rmse:"F0-RMSE ↓",f0_corr:"F0-CORR ↑",
+               wer:"WER ↓",per:"PER ↓",spk_sim:"SPK-SIM ↑",utmos:"UTMOS ↑"};
+const ORDER = ["mel_mae","mcd","pesq","f0_rmse","f0_corr","wer","per","spk_sim","utmos"];
+const PCT = new Set(["wer","per"]);
+function fmt(m,v){ if(v==null||isNaN(v)) return "–";
+  if(PCT.has(m)) return (100*v).toFixed(2)+"%";
+  if(m==="f0_rmse") return v.toFixed(2);
+  return v.toFixed(3); }
+function fmtD(m,v){ const s=v>=0?"+":"−", a=Math.abs(v);
+  if(PCT.has(m)) return s+(100*a).toFixed(2)+" pp";
+  if(m==="f0_rmse") return s+a.toFixed(2);
+  return s+(a<0.001?a.toExponential(1):a.toFixed(4)); }
+function fmtP(p){ return p<0.001?"p<0.001":"p="+(p<0.01?p.toFixed(3):p.toFixed(2)); }
+function el(t,c,h){const n=document.createElement(t); if(c)n.className=c; if(h!==undefined)n.innerHTML=h; return n;}
+
+/* cited example (R3): 64 vs 192 */
+(function(){
+  const b=D.blocks.find(x=>x.name==="Feature dim");
+  const pr=b.pairs.vs_reference.find(x=>x.a==="64");
+  let rows=["pesq","wer","per","utmos","mel_mae"].map(m=>{const v=pr.m[m]; if(!v)return "";
+    return `<tr><td>${LABEL[m]}</td><td>${fmt(m,b.ci["64"][m][0])}</td><td>${fmt(m,b.ci["192"][m][0])}</td>
+      <td>${fmtD(m,v[0])}</td><td>[${fmtD(m,v[1])}, ${fmtD(m,v[2])}]</td><td>${fmtP(v[3])}</td>
+      <td>${v[3]<0.05?"significant":"not significant"}</td></tr>`}).join("");
+  document.getElementById("cited").innerHTML =
+   `<b>Example cited in review: feature dimension 64 vs. 192.</b> WER, PER and UTMOS differences are not significant.
+    The PESQ gap is significant at n = 1,000 but smaller than the variability between two independently trained equivalent models (≈0.011),
+    so we describe this regime as saturation rather than an advantage.
+    <div class="scroller"><table><thead><tr><th>Metric</th><th>D = 64</th><th>D = 192</th><th>Δ</th><th>95% CI of Δ</th><th>p (Holm)</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+})();
+
+/* S4 blocks */
+function buildS4(mode){
+  const host=document.getElementById("s4blocks"); 
+  const openState={}; host.querySelectorAll("details").forEach(d=>openState[d.dataset.k]=d.open);
+  host.innerHTML="";
+  D.blocks.forEach((b,i)=>{
+    const det=el("details","blk"); det.dataset.k=b.name;
+    det.open = (b.name in openState)?openState[b.name]:(i===0);
+    det.appendChild(el("summary",null,`${b.tag} ${b.name}`));
+    const inner=el("div","inner");
+    // mean + CI
+    inner.appendChild(el("h4",null,"Mean with 95% CI"));
+    let h=`<thead><tr><th>${b.head}</th>${ORDER.map(m=>`<th>${LABEL[m]}</th>`).join("")}</tr></thead><tbody>`;
+    b.configs.forEach((c,j)=>{
+      h+=`<tr class="${j===b.configs.length-1?"ref":""}"><td class="setting">${c}${j===b.configs.length-1?" (ref)":""}</td>`+
+        ORDER.map(m=>{const v=(b.ci[c]||{})[m]; if(!v)return "<td>–</td>";
+          return `<td>${fmt(m,v[0])}<span class="ci">[${fmt(m,v[1])}, ${fmt(m,v[2])}]</span></td>`}).join("")+"</tr>";
+    });
+    const s1=el("div","scroller"); const t1=el("table"); t1.innerHTML=h+"</tbody>"; s1.appendChild(t1); inner.appendChild(s1);
+    // pairs
+    inner.appendChild(el("h4",null,mode==="adjacent"?"Adjacent settings: Δ and Holm-corrected p":"Against reference: Δ and Holm-corrected p"));
+    let h2=`<thead><tr><th>Comparison</th>${ORDER.map(m=>`<th>${LABEL[m]}</th>`).join("")}</tr></thead><tbody>`;
+    b.pairs[mode].forEach(p=>{
+      h2+=`<tr><td class="setting">${p.a} vs ${p.b}</td>`+ORDER.map(m=>{const v=p.m[m]; if(!v)return "<td>–</td>";
+        const sig=v[3]<0.05;
+        return `<td class="${sig?"sig":"ns"}" title="95% CI [${fmtD(m,v[1])}, ${fmtD(m,v[2])}]; better: ${v[4]}"><span class="d">${fmtD(m,v[0])}</span><span class="p">${fmtP(v[3])}</span></td>`}).join("")+"</tr>";
+    });
+    const s2=el("div","scroller"); const t2=el("table"); t2.innerHTML=h2+"</tbody>"; s2.appendChild(t2); inner.appendChild(s2);
+    det.appendChild(inner); host.appendChild(det);
+  });
+}
+document.querySelectorAll("#cmpSeg button").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll("#cmpSeg button").forEach(b=>b.classList.toggle("on",b===btn));
+  buildS4(btn.dataset.v);
+});
+buildS4("adjacent");
+
+/* S5 */
+(function(){
+  const t=document.getElementById("s5table");
+  const tags={"Data scale":"(a) Data scale","Hop size":"(b) Hop size","Feature dim":"(c) Feature dim","Codebook width":"(d) Codebook width","Codebook depth":"(f) Codebook depth"};
+  let h=`<thead><tr class="grp"><th></th><th colspan="3">WER (%) ↓</th><th colspan="3">PER (%) ↓</th></tr>
+    <tr><th>Setting</th><th>English</th><th>Mandarin</th><th>All</th><th>English</th><th>Mandarin</th><th>All</th></tr></thead><tbody>`;
+  let last="";
+  D.lang.forEach(r=>{
+    if(r.block!==last){h+=`<tr><td colspan="7" style="font-weight:640;color:var(--ink-2);background:var(--bg-2)">${tags[r.block]||r.block}</td></tr>`; last=r.block;}
+    const c=(v,ci)=>`<td title="95% CI ${ci||""}">${Number(v).toFixed(2)}</td>`;
+    h+=`<tr><td class="setting">${r.config}</td>${c(r.en_wer,r.en_wer_ci)}${c(r.zh_wer,r.zh_wer_ci)}<td>${Number(r.all_wer).toFixed(2)}</td>${c(r.en_per,r.en_per_ci)}${c(r.zh_per,r.zh_per_ci)}<td>${Number(r.all_per).toFixed(2)}</td></tr>`;
+  });
+  const g=D.lang_gt;
+  h+=`<tr class="gt"><td class="setting">Ground truth</td><td>${g.en_wer.toFixed(2)}</td><td>${g.zh_wer.toFixed(2)}</td><td>${g.all_wer.toFixed(2)}</td><td>${g.en_per.toFixed(2)}</td><td>${g.zh_per.toFixed(2)}</td><td>${g.all_per.toFixed(2)}</td></tr>`;
+  t.innerHTML=h+"</tbody>";
+})();
+
+/* ================= S3 ================= */
+const NS="http://www.w3.org/2000/svg";
+function sv(tag,attrs,parent){const n=document.createElementNS(NS,tag); for(const k in attrs)n.setAttribute(k,attrs[k]); if(parent)parent.appendChild(n); return n;}
+
+/* ================= S1 ================= */
+(function(){
+  const SER=[
+    {key:"w", name:"Codebook width (N = 1)", color:"#257de0", shape:"circle",
+     pts:D.s1_quant.filter(r=>r.block==="Codebook width").map(r=>({x:r.kbps_fixed_length,wer:r.WER_pct,pesq:r.PESQ,lab:"K = "+r.setting}))},
+    {key:"d", name:"RVQ depth (K = 4096)", color:"#f47230", shape:"square",
+     pts:D.s1_quant.filter(r=>r.block==="Codebook depth").map(r=>({x:r.kbps_fixed_length,wer:r.WER_pct,pesq:r.PESQ,lab:"N = "+r.setting}))},
+    {key:"f", name:"Feature dim (continuous, fp32)", color:"#00b894", shape:"diamond",
+     pts:D.s1_cont.filter(r=>r.block==="Feature dim").map(r=>({x:r.kbps_fp32,wer:r.WER_pct,pesq:r.PESQ,lab:"D = "+r.setting}))},
+    {key:"h", name:"Hop size (continuous, fp32)", color:"#f2a600", shape:"triangle",
+     pts:D.s1_cont.filter(r=>r.block==="Hop size").map(r=>({x:r.kbps_fp32,wer:r.WER_pct,pesq:r.PESQ,lab:"H = "+r.setting}))},
+  ];
+  const GT={x:256,wer:4.38,pesq:null,lab:"Ground truth (16-bit PCM)"};
+  function shape(g,s,x,y,c){const r=4.5;
+    if(s==="circle") return sv("circle",{cx:x,cy:y,r:r,fill:c,stroke:"#fff","stroke-width":2},g);
+    if(s==="square") return sv("rect",{x:x-r,y:y-r,width:2*r,height:2*r,rx:1.5,fill:c,stroke:"#fff","stroke-width":2},g);
+    if(s==="diamond") return sv("path",{d:`M${x},${y-r-1}L${x+r+1},${y}L${x},${y+r+1}L${x-r-1},${y}Z`,fill:c,stroke:"#fff","stroke-width":2},g);
+    return sv("path",{d:`M${x},${y-r-1}L${x+r+1},${y+r}L${x-r-1},${y+r}Z`,fill:c,stroke:"#fff","stroke-width":2},g);}
+  function chart(hostId, metric, ylog, ymin, ymax, yt, yfmt){
+    const host=document.getElementById(hostId);
+    const W=560,H=320,m={l:46,r:14,t:10,b:34}, iw=W-m.l-m.r, ih=H-m.t-m.b;
+    const lx0=Math.log10(0.4), lx1=Math.log10(500);
+    const X=v=>m.l+(Math.log10(v)-lx0)/(lx1-lx0)*iw;
+    const Y=ylog? v=>m.t+ih-(Math.log10(v)-Math.log10(ymin))/(Math.log10(ymax)-Math.log10(ymin))*ih : v=>m.t+ih-(v-ymin)/(ymax-ymin)*ih;
+    const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":host.querySelector("h4").textContent});
+    const g=sv("g",{class:"grid"},svg), ax=sv("g",{class:"axis"},svg);
+    yt.forEach(v=>{sv("line",{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v)},g); const t=sv("text",{x:m.l-7,y:Y(v)+4,"text-anchor":"end"},ax); t.textContent=yfmt(v);});
+    [0.5,1,2,5,10,20,50,100,200,500].forEach(v=>{sv("line",{x1:X(v),x2:X(v),y1:m.t,y2:m.t+ih},g); const t=sv("text",{x:X(v),y:H-16,"text-anchor":"middle"},ax); t.textContent=v;});
+    const xl=sv("text",{x:m.l+iw/2,y:H-1,"text-anchor":"middle"},ax); xl.textContent="kbps";
+    const tip=el("div","tip"); tip.hidden=true;
+    const all=SER.map(s=>({s,pts:s.pts.filter(p=>p[metric]!=null)}));
+    if(GT[metric]!=null) all.push({s:{name:"Ground truth",color:"#191919",shape:"circle",gt:true},pts:[GT]});
+    all.forEach(({s,pts})=>{ if(!s.gt && pts.length>1){
+        const ps=pts.slice().sort((a,b)=>a.x-b.x);
+        sv("path",{d:ps.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+","+Y(Math.min(Math.max(p[metric],ymin),ymax)).toFixed(1)).join(""),fill:"none",stroke:s.color,"stroke-width":2,"stroke-linejoin":"round"},svg);}});
+    all.forEach(({s,pts})=>pts.forEach(p=>{
+      const x=X(p.x), y=Y(Math.min(Math.max(p[metric],ymin),ymax));
+      const mk = s.gt ? sv("circle",{cx:x,cy:y,r:5.5,fill:"#fff",stroke:"#191919","stroke-width":2.5},svg) : shape(svg,s.shape,x,y,s.color);
+      const hit=sv("circle",{cx:x,cy:y,r:11,fill:"transparent",style:"cursor:default"},svg);
+      hit.addEventListener("mousemove",ev=>{const hr=host.getBoundingClientRect();
+        tip.innerHTML=`<div class="row"><i class="k" style="background:${s.color}"></i>${s.gt?"Ground truth":s.name}</div>
+          <div class="row">${p.lab}</div><div class="row">Bitrate<b>${p.x<1?p.x.toFixed(3):p.x} kbps</b></div>
+          <div class="row">WER<b>${p.wer.toFixed(2)}%</b></div>${p.pesq!=null?`<div class="row">PESQ<b>${p.pesq.toFixed(3)}</b></div>`:""}`;
+        tip.hidden=false; let lx=ev.clientX-hr.left+14; if(lx+210>hr.width) lx=ev.clientX-hr.left-220;
+        tip.style.left=lx+"px"; tip.style.top=(ev.clientY-hr.top+10)+"px";});
+      hit.addEventListener("mouseleave",()=>tip.hidden=true);
+    }));
+    host.appendChild(svg); host.appendChild(tip);
+  }
+  document.getElementById("s1legend").innerHTML=SER.map(s=>`<span><svg width="14" height="14" viewBox="0 0 14 14">${
+    s.shape==="circle"?`<circle cx="7" cy="7" r="5" fill="${s.color}"/>`:s.shape==="square"?`<rect x="2" y="2" width="10" height="10" rx="1.5" fill="${s.color}"/>`:
+    s.shape==="diamond"?`<path d="M7,1L13,7L7,13L1,7Z" fill="${s.color}"/>`:`<path d="M7,1L13,12L1,12Z" fill="${s.color}"/>`}</svg>${s.name}</span>`).join("")+
+    `<span><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="#fff" stroke="#191919" stroke-width="2"/></svg>Ground truth (256 kbps)</span>`;
+  chart("chRateWer","wer",true,3,120,[3,5,10,20,50,100],v=>v+"%");
+  chart("chRatePesq","pesq",false,1,3.5,[1,1.5,2,2.5,3,3.5],v=>v.toFixed(1));
+
+  const q=document.getElementById("s1quant");
+  q.innerHTML=`<thead><tr><th>Configuration</th><th>Bits / frame</th><th>Bitrate (fixed-length)</th><th>Entropy-coded est.</th><th>Codebook params</th><th>Storage fp32</th><th>Search cost</th><th>Sequential stages</th><th>WER</th><th>PESQ</th></tr></thead><tbody>`+
+    D.s1_quant.map(r=>`<tr><td class="setting">${r.block==="Codebook width"?"Width":"Depth"}: K = ${r.K}, N = ${r.N}</td><td>${r.bits_per_frame}</td><td>${r.kbps_fixed_length<1?r.kbps_fixed_length.toFixed(3):r.kbps_fixed_length} kbps</td>
+      <td>${(()=>{let e=r.kbps_entropy_est; if(e==null){const s=D.s3_table.find(x=>x.block===r.block&&x.K===r.K&&x.N===r.N); if(s)e=62.5*r.N*Math.log2(s.avg_perplexity)/1000;} return e==null?"–":e.toFixed(2)+" kbps";})()}</td><td>${(r.codebook_params/1e6).toFixed(2)} M</td><td>${r.codebook_MB_fp32.toFixed(1)} MB</td>
+      <td>${r.search_MMAC_per_s.toFixed(0)} MMAC/s</td><td>${r.sequential_stages}</td><td>${r.WER_pct.toFixed(2)}%</td><td>${r.PESQ.toFixed(3)}</td></tr>`).join("")+"</tbody>";
+  const c=document.getElementById("s1cont");
+  c.innerHTML=`<thead><tr><th>Configuration</th><th>Frame rate</th><th>Values / s</th><th>fp32</th><th>fp16</th><th>int8</th><th>WER</th><th>PESQ</th></tr></thead><tbody>`+
+    D.s1_cont.map(r=>`<tr><td class="setting">${r.block==="Hop size"?"H = "+r.hop+", D = 192":"D = "+r.dim+", H = 256"}</td><td>${r.frame_rate_Hz} Hz</td><td>${Math.round(r.values_per_s).toLocaleString()}</td>
+      <td>${r.kbps_fp32} kbps</td><td>${r.kbps_fp16} kbps</td><td>${r.kbps_int8} kbps</td><td>${r.WER_pct.toFixed(2)}%</td><td>${r.PESQ.toFixed(3)}</td></tr>`).join("")+
+    `<tr class="gt"><td class="setting">Waveform reference</td><td>16,000 Hz</td><td>16,000</td><td colspan="3" style="text-align:center">16-bit PCM: 256 kbps</td><td>4.38%</td><td>–</td></tr></tbody>`;
+})();
+
+/* bar chart */
+(function(){
+  const host=document.getElementById("chBar"), rows=D.s3_table;
+  const COL={"Codebook width":"#257de0","Codebook depth":"#f47230"};
+  const W=560,bh=22,gap=8,m={l:118,r:56,t:6,b:26}, H=m.t+m.b+rows.length*(bh+gap)+14, iw=W-m.l-m.r;
+  const X=v=>m.l+v/100*iw;
+  const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":"Average utilization by configuration"});
+  const g=sv("g",{class:"grid"},svg), ax=sv("g",{class:"axis"},svg);
+  [0,25,50,75,100].forEach(v=>{sv("line",{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b},g); const t=sv("text",{x:X(v),y:H-8,"text-anchor":"middle"},ax); t.textContent=v+"%";});
+  let yy=m.t, prev=null; const tip=el("div","tip"); tip.hidden=true;
+  rows.forEach(r=>{
+    if(prev && prev!==r.block) yy+=14; prev=r.block;
+    const w=Math.max(0,X(r.avg_utilization_pct)-m.l);
+    const lab=sv("text",{x:m.l-8,y:yy+bh/2+4,"text-anchor":"end","font-size":12,fill:"var(--ink-2)"},svg); lab.textContent=r.config;
+    const bar=sv("path",{d:`M${m.l},${yy}h${Math.max(w-4,0)}a4,4 0 0 1 4,4v${bh-8}a4,4 0 0 1 -4,4h${-Math.max(w-4,0)}z`,fill:COL[r.block]},svg);
+    const val=sv("text",{x:m.l+w+6,y:yy+bh/2+4,"font-size":12,fill:"var(--ink)","font-weight":600},svg); val.textContent=r.avg_utilization_pct.toFixed(1)+"%";
+    const hit=sv("rect",{x:0,y:yy-gap/2,width:W,height:bh+gap,fill:"transparent"},svg);
+    hit.addEventListener("mousemove",ev=>{const hr=host.getBoundingClientRect();
+      tip.innerHTML=`<div class="row"><i class="k" style="background:${COL[r.block]}"></i>${r.config}</div>
+        <div class="row">Utilization<b>${r.avg_utilization_pct.toFixed(1)}%</b></div>
+        <div class="row">Perplexity<b>${Number(r.avg_perplexity).toFixed(1)}</b></div>
+        <div class="row">Codes in use<b>${Math.round(r.used_codes)}</b></div>
+        <div class="row">Effective / nominal bits<b>${r.effective_bits.toFixed(2)} / ${r.nominal_bits}</b></div>`;
+      tip.hidden=false; tip.style.left=Math.min(ev.clientX-hr.left+14,hr.width-230)+"px"; tip.style.top=(ev.clientY-hr.top+12)+"px";});
+    hit.addEventListener("mouseleave",()=>tip.hidden=true);
+    yy+=bh+gap;
+  });
+  host.appendChild(el("div","legendrow",Object.entries(COL).map(([k,c])=>`<span><i class="sq" style="background:${c}"></i>${k}${k.includes("width")?" (VQ, N = 1)":" (RVQ, K = 4096)"}</span>`).join("")));
+  host.appendChild(svg); host.appendChild(tip);
+})();
+
+/* table */
+(function(){
+  const t=document.getElementById("s3table");
+  let h=`<thead><tr><th>Configuration</th><th>Avg perplexity</th><th>Avg utilization</th><th>Codes in use</th><th>Effective bits</th><th>Nominal bits / stage</th></tr></thead><tbody>`;
+  let last="";
+  D.s3_table.forEach(r=>{
+    if(r.block!==last){h+=`<tr><td colspan="6" style="font-weight:640;color:var(--ink-2);background:var(--bg-2)">${r.block==="Codebook width"?"(d) Codebook width":"(f) Codebook depth"}</td></tr>`; last=r.block;}
+    const sd=(v,d)=>v==null?"":` <span style="color:var(--ink-3)">± ${Number(v).toFixed(d)}</span>`;
+    h+=`<tr><td class="setting">${r.config}</td><td>${Number(r.avg_perplexity).toFixed(1)}${sd(r.avg_perplexity_std,1)}</td>
+        <td>${r.avg_utilization_pct.toFixed(1)}%${r.avg_utilization_std_pct==null?"":` <span style="color:var(--ink-3)">± ${r.avg_utilization_std_pct.toFixed(1)}</span>`}</td>
+        <td>${Math.round(r.used_codes)}</td><td>${r.effective_bits.toFixed(2)}</td><td>${r.nominal_bits}</td></tr>`;
+  });
+  t.innerHTML=h+"</tbody>";
+})();
+
+document.getElementById("stamp").textContent="Generated "+D.generated+" by build_supplementary.py.";
+</script>
+</body>
+</html>

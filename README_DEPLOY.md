@@ -118,3 +118,26 @@ python -m http.server 8000
 ```
 
 然后浏览器打开 `http://localhost:8000`。
+
+
+---
+
+## 补充页（supplementary.html）
+
+| 文件 | 作用 |
+|---|---|
+| `supplementary.html` | **自动生成**的补充页（S1–S5），数据已内嵌，单文件即可访问 |
+| `supplementary.template.html` | 补充页模板（样式、文字、图表代码），要改文字或样式改这里 |
+| `build_supplementary.py` | 读取 `../汇总数据/` 下的 CSV，生成 `supplementary.html` |
+
+数据或文字有更新时：
+
+```bash
+python build_supplementary.py
+git add supplementary.html supplementary.template.html build_supplementary.py
+git commit -m "update supplementary"
+git push
+```
+
+脚本读取的数据：`R3Q1Q3_rate/`（S1）、`R3Q5_codebook/`（S3）、`R3Q6_significance/`（S4）、`R3Q7_language/`（S5），
+都在 `D:\ICASSP\汇总数据\` 下。这些 CSV 不需要上传到 GitHub。
